@@ -31,47 +31,52 @@ SHA_LINUX_ARM64=$(sha_for "linux_arm64")
 SHA_LINUX_AMD64=$(sha_for "linux_amd64")
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FORMULA_PATH="$(cd "$SCRIPT_DIR/.." && pwd)/Formula/zerven.rb"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+mkdir -p "$REPO_ROOT/Casks"
+CASK_PATH="$REPO_ROOT/Casks/zerven.rb"
 
-cat <<EOF > "$FORMULA_PATH"
-# typed: false
-# frozen_string_literal: true
-
-class Zerven < Formula
+cat <<EOF > "$CASK_PATH"
+cask "zerven" do
+  name "zerven"
   desc "Zero-dependency, zero-OS (FROM scratch) static & SPA HTTP server in pure Go stdlib"
   homepage "https://github.com/lwangapatrick/zerven"
   version "${VER}"
-  license "Apache-2.0"
+
+  livecheck do
+    skip "Auto-generated on release."
+  end
+
+  binary "zerven"
 
   on_macos do
-    if Hardware::CPU.arm?
-      url "https://github.com/lwangapatrick/zerven/releases/download/v${VER}/zerven_${VER}_darwin_arm64.tar.gz"
-      sha256 "${SHA_DARWIN_ARM64}"
-    else
-      url "https://github.com/lwangapatrick/zerven/releases/download/v${VER}/zerven_${VER}_darwin_amd64.tar.gz"
+    on_intel do
+      url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_darwin_amd64.tar.gz"
       sha256 "${SHA_DARWIN_AMD64}"
+    end
+    on_arm do
+      url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_darwin_arm64.tar.gz"
+      sha256 "${SHA_DARWIN_ARM64}"
     end
   end
 
   on_linux do
-    if Hardware::CPU.arm?
-      url "https://github.com/lwangapatrick/zerven/releases/download/v${VER}/zerven_${VER}_linux_arm64.tar.gz"
-      sha256 "${SHA_LINUX_ARM64}"
-    else
-      url "https://github.com/lwangapatrick/zerven/releases/download/v${VER}/zerven_${VER}_linux_amd64.tar.gz"
+    on_intel do
+      url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_linux_amd64.tar.gz"
       sha256 "${SHA_LINUX_AMD64}"
+    end
+    on_arm do
+      url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_linux_arm64.tar.gz"
+      sha256 "${SHA_LINUX_ARM64}"
     end
   end
 
-  def install
-    bin.install "zerven"
-  end
-
-  test do
-    assert_match version.to_s, shell_output("#{bin}/zerven -version")
+  postflight_steps do
+    on_macos do
+      run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{staged_path}}/zerven"]
+    end
   end
 end
 EOF
 
-ruby -c "$FORMULA_PATH"
-echo "Updated Formula/zerven.rb -> v${VER}"
+ruby -c "$CASK_PATH"
+echo "Updated Casks/zerven.rb -> v${VER}"

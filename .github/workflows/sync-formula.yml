@@ -1,4 +1,4 @@
-name: Sync Zerven Homebrew Formula
+name: Sync Zerven Homebrew Cask
 
 on:
   workflow_dispatch:
@@ -17,27 +17,27 @@ permissions:
 
 jobs:
   sync:
-    name: Update Formula/zerven.rb from Latest Release
+    name: Update Casks/zerven.rb from Latest Release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Refresh Formula/zerven.rb & Validate Ruby Syntax
+      - name: Refresh Casks/zerven.rb & Validate Ruby Syntax
         env:
           TARGET_TAG: ${{ github.event.inputs.tag || github.event.client_payload.tag || '' }}
         run: |
           chmod +x ./scripts/update_formula.sh
           ./scripts/update_formula.sh "$TARGET_TAG"
 
-      - name: Commit Updated Formula if Changed
+      - name: Commit Updated Cask if Changed
         run: |
-          if git diff --quiet Formula/zerven.rb; then
-            echo "Formula/zerven.rb is already up to date."
+          if git diff --quiet Casks/zerven.rb; then
+            echo "Casks/zerven.rb is already up to date."
             exit 0
           fi
-          VER=$(grep -E '^\s*version "' Formula/zerven.rb | sed -E 's/.*"([^"]+)".*/\1/')
+          VER=$(grep -E '^\s*version "' Casks/zerven.rb | sed -E 's/.*"([^"]+)".*/\1/')
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/zerven.rb
-          git commit -m "chore(formula): bump zerven to v${VER}"
+          git add Casks/zerven.rb
+          git commit -m "chore(cask): bump zerven to v${VER}"
           git push origin HEAD:main

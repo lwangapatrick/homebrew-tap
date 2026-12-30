@@ -1,0 +1,43 @@
+name: Sync Zerven Homebrew Formula
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional zerven release tag (e.g. v1.2.0; defaults to latest)"
+        required: false
+        type: string
+  repository_dispatch:
+    types: [zerven-release]
+  schedule:
+    - cron: "15 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Update Formula/zerven.rb from Latest Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refresh Formula/zerven.rb & Validate Ruby Syntax
+        env:
+          TARGET_TAG: ${{ github.event.inputs.tag || github.event.client_payload.tag || '' }}
+        run: |
+          chmod +x ./scripts/update_formula.sh
+          ./scripts/update_formula.sh "$TARGET_TAG"
+
+      - name: Commit Updated Formula if Changed
+        run: |
+          if git diff --quiet Formula/zerven.rb; then
+            echo "Formula/zerven.rb is already up to date."
+            exit 0
+          fi
+          VER=$(grep -E '^\s*version "' Formula/zerven.rb | sed -E 's/.*"([^"]+)".*/\1/')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/zerven.rb
+          git commit -m "chore(formula): bump zerven to v${VER}"
+          git push origin HEAD:main

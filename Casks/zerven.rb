@@ -2,7 +2,7 @@ cask "zerven" do
   name "zerven"
   desc "Zero-dependency, zero-OS (FROM scratch) static & SPA HTTP server in pure Go stdlib"
   homepage "https://github.com/lwangapatrick/zerven"
-  version "1.6.0"
+  version "1.7.0"
 
   livecheck do
     skip "Auto-generated on release."
@@ -13,22 +13,22 @@ cask "zerven" do
   on_macos do
     on_intel do
       url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_darwin_amd64.tar.gz"
-      sha256 "c83a3d41bb3fbb116913e1dc80f270bb4851ca764949b1cef915394decd8e6f1"
+      sha256 "210e41613563dab577dd58dcf8072bd8bbd7e083f9b9451c07b3fd83f3b1fd01"
     end
     on_arm do
       url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_darwin_arm64.tar.gz"
-      sha256 "37641f9a634dfd1a0ffc372c241a7aeec3fa7ceffc82b08add689fdddb22c6c0"
+      sha256 "87fd9bb98e96399a791ffa50fe9b68155f7a4d4d30a58a2aee92dd8b691b7a4a"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_linux_amd64.tar.gz"
-      sha256 "1c21a484802f78abefd5840518cacb10f3e72bac93cc7a5873466879c635496d"
+      sha256 "3628b677ab26945a7b341e97bd1f749b78a36e211f38057a35a2a912cb7bb1df"
     end
     on_arm do
       url "https://github.com/lwangapatrick/zerven/releases/download/v#{version}/zerven_#{version}_linux_arm64.tar.gz"
-      sha256 "51d8948324b55d2c47db418a71dc63dba73f007f04b32bfb9c2cc8259e02e28a"
+      sha256 "c38ec97cdc184d7ded68f4d2355c0df4550325be0d1123a1c0ae4d760fe6c909"
     end
   end
 
